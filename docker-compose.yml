@@ -1,0 +1,31 @@
+services:
+  apex-exchange:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: apex-exchange
+    ports:
+      - "80:80"
+    restart: unless-stopped
+    environment:
+      - TZ=UTC
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
