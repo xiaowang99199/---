@@ -1,3 +1,5 @@
+version: '3.8'
+
 services:
   apex-exchange:
     build:
@@ -21,9 +23,6 @@ services:
         - action: sync
           path: ./src
           target: /app/src
-        - action: sync
-          path: ./index.html
-          target: /app/index.html
         - action: rebuild
           path: package.json
     command: npm run dev -- --host

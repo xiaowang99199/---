@@ -3,10 +3,8 @@ import { v4 as uuidv4 } from 'uuid';
 import bcrypt from 'bcryptjs';
 
 const hashedPassword = bcrypt.hashSync('password123', 10);
-const adminPassword = bcrypt.hashSync('admin', 10);
 
 export const users: User[] = [
-  { id: 'U000', username: 'admin', email: 'admin@example.com', phone: '+84 000 000 000', password: adminPassword, status: 'active', kyc: 'verified', balance: 99999, createdAt: '2026-01-01', lastLogin: '2026-03-25' },
   { id: 'U001', username: 'john_doe', email: 'john@example.com', phone: '+84 123 456 789', password: hashedPassword, status: 'active', kyc: 'verified', balance: 1500.5, createdAt: '2026-03-15', lastLogin: '2026-03-24' },
   { id: 'U002', username: 'jane_smith', email: 'jane@example.com', phone: '+84 234 567 890', password: hashedPassword, status: 'active', kyc: 'pending', balance: 2300, createdAt: '2026-03-16', lastLogin: '2026-03-24' },
   { id: 'U003', username: 'bob_wilson', email: 'bob@example.com', phone: '+84 345 678 901', password: hashedPassword, status: 'banned', kyc: 'none', balance: 120, createdAt: '2026-03-17', lastLogin: '2026-03-22' },
@@ -36,7 +34,7 @@ export const kycRequests: KYCRequest[] = [
 ];
 
 export const admins: Admin[] = [
-  { id: 'A001', username: 'admin', email: 'admin@apex.com', password: bcrypt.hashSync('admin', 10), role: 'super_admin', createdAt: '2026-01-01' },
+  { id: 'A001', username: 'admin', email: 'admin@apex.com', password: bcrypt.hashSync('admin123', 10), role: 'super_admin', createdAt: '2026-01-01' },
 ];
 
 export function generateId(prefix: string): string {

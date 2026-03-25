@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, X, Globe, Loader } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -21,7 +20,6 @@ const Login: React.FC<LoginProps> = ({ onNavigateToRegister, onLoginSuccess, onN
   const [showPassword, setShowPassword] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     identifier: '',
@@ -39,21 +37,11 @@ const Login: React.FC<LoginProps> = ({ onNavigateToRegister, onLoginSuccess, onN
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
     if (error) setError('');
-    if (success) setSuccess('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
 
-    if (!formData.identifier.trim()) {
-      setError(t('email_phone_required') || 'Please enter email or username');
-      return;
-    }
-
-    if (!formData.password) {
-      setError(t('password_required') || 'Please enter password');
       return;
     }
 
@@ -62,16 +50,8 @@ const Login: React.FC<LoginProps> = ({ onNavigateToRegister, onLoginSuccess, onN
     try {
       const data = await authApi.login(formData.identifier, formData.password);
       storeUserSession(data.token, data.user);
-      setSuccess('Login successful');
-      
-      // Delay navigation to show success message
-      setTimeout(() => {
         onLoginSuccess(data.user);
-      }, 500);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : t('login_error') || 'Login failed';
-      setError(errorMessage);
-      console.error('Login error:', err);
     } finally {
       setLoading(false);
     }
