@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { Eye, EyeOff, Globe, X } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { authApi, type AppUser } from '../lib/api';
 import { storeUserSession } from '../lib/session';
@@ -42,16 +43,14 @@ const Login: React.FC<LoginProps> = ({ onNavigateToRegister, onLoginSuccess, onN
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-      return;
-    }
-
     setLoading(true);
 
     try {
       const data = await authApi.login(formData.identifier, formData.password);
       storeUserSession(data.token, data.user);
-        onLoginSuccess(data.user);
+      onLoginSuccess(data.user);
     } catch (err) {
+      setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
       setLoading(false);
     }

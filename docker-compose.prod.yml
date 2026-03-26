@@ -1,9 +1,36 @@
 version: '3.8'
 
 services:
+  apex-exchange-api:
+    build:
+      context: ./server
+    container_name: apex-exchange-api
+    expose:
+      - "3001"
+    restart: always
+    environment:
+      - TZ=UTC
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - apex-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   apex-exchange:
-    image: $DOCKER_HUB_USERNAME/apex-exchange:latest
+    build: .
     container_name: apex-exchange
+    depends_on:
+      apex-exchange-api:
+        condition: service_healthy
     ports:
       - "80:80"
       - "443:443"

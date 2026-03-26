@@ -5,7 +5,9 @@ import { users } from '../models/database.js';
 import { formatDate, sanitizeUser } from '../utils.js';
 
 const router = Router();
+const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
+router.post('/register', (req: Request, res: Response) => {
   try {
     const {
       username,
@@ -19,14 +21,19 @@ const router = Router();
       phone: string;
     }>;
 
+    if (!username || !email || !password) {
+      return res.status(400).json({ error: 'Missing required fields' });
     }
 
-      const existingUser = users.find((user) => user.email === email || user.username === resolvedUsername);
-      if (existingUser) {
+    const resolvedUsername = username || email.split('@')[0];
+    const existingUser = users.find((user) => user.email === email || user.username === resolvedUsername);
+    if (existingUser) {
+      return res.status(409).json({ error: 'User already exists' });
     }
 
     const hashedPassword = bcrypt.hashSync(password, 10);
     const newUser = {
+      id: crypto.randomUUID(),
       username: resolvedUsername,
       email,
       phone: phone || '',
@@ -38,8 +45,9 @@ const router = Router();
       lastLogin: formatDate(),
     };
 
-      users.push(newUser);
+    users.push(newUser);
 
+    const token = jwt.sign({ userId: newUser.id }, JWT_SECRET, { expiresIn: '24h' });
 
     res.status(201).json({
       success: true,
@@ -48,22 +56,26 @@ const router = Router();
       user: sanitizeUser(newUser),
     });
   } catch (error) {
+    res.status(500).json({ error: 'Registration failed' });
   }
 });
 
+router.post('/login', (req: Request, res: Response) => {
   try {
     const {
-      username,
+      identifier,
       password,
     } = req.body as Partial<{
       identifier: string;
       username: string;
       password: string;
     }>;
-    const loginIdentifier = identifier || username;
 
-    if (!loginIdentifier || !password) {
+    if (!identifier || !password) {
+      return res.status(400).json({ error: 'Missing credentials' });
     }
+
+    const user = users.find((u) => u.email === identifier || u.username === identifier);
 
     if (!user) {
       return res.status(401).json({ error: 'Invalid credentials' });
@@ -78,8 +90,9 @@ const router = Router();
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-      user.lastLogin = formatDate();
+    user.lastLogin = formatDate();
 
+    const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: '24h' });
 
     res.json({
       success: true,
@@ -88,10 +101,12 @@ const router = Router();
       user: sanitizeUser(user),
     });
   } catch (error) {
+    res.status(500).json({ error: 'Login failed' });
   }
 });
 
-    res.json({ success: true, message: 'Logout successful' });
+router.post('/logout', (req: Request, res: Response) => {
+  res.json({ success: true, message: 'Logout successful' });
 });
 
 export const authRouter = router;
