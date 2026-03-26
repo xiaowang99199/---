@@ -27,7 +27,7 @@ const MyAssets: React.FC<MyAssetsProps> = ({ onBack }) => {
         {/* Balance Card */}
         <div className="bg-white rounded-xl shadow-sm border border-blue-100 p-6 flex flex-col items-center justify-center space-y-1">
           <p className="text-sm text-gray-500 font-medium">Số dư tài khoản:</p>
-          <p className="text-xl font-bold text-gray-900">2273692.33 (USDT)</p>
+          <p className="text-xl font-bold text-gray-900">0.00 USDT</p>
         </div>
 
         {/* Deposit Button */}

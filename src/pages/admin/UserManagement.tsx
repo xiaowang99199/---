@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Search, Eye, Ban, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
 import { usersApi, type AppUser } from '../../lib/api';
+const vipOptions = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
 const getStatusBadge = (status: AppUser['status']) => {
   const styles = {
@@ -36,6 +37,11 @@ const getKycBadge = (kyc: AppUser['kyc']) => {
     </span>
   );
 };
+const getVipBadge = (vipLevel: AppUser['vipLevel']) => (
+  <span className="px-2 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700 border border-orange-200">
+    LV{vipLevel}
+  </span>
+);
 
 const UserManagement: React.FC = () => {
   const [users, setUsers] = useState<AppUser[]>([]);
@@ -46,6 +52,7 @@ const UserManagement: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionUserId, setActionUserId] = useState('');
+  const [vipLevelDraft, setVipLevelDraft] = useState<AppUser['vipLevel']>(1);
 
   const loadUsers = async () => {
     try {
@@ -80,6 +87,27 @@ const UserManagement: React.FC = () => {
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Operation failed');
+    } finally {
+      setActionUserId('');
+    }
+  };
+  const handleOpenUser = (user: AppUser) => {
+    setSelectedUser(user);
+    setVipLevelDraft(user.vipLevel);
+  };
+
+  const handleUpdateVipLevel = async () => {
+    if (!selectedUser) {
+      return;
+    }
+
+    try {
+      setActionUserId(selectedUser.id);
+      const response = await usersApi.updateVipLevel(selectedUser.id, vipLevelDraft);
+      setSelectedUser(response.user);
+      setUsers((current) => current.map((user) => (user.id === response.user.id ? response.user : user)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'VIP update failed');
     } finally {
       setActionUserId('');
     }
@@ -175,6 +203,7 @@ const UserManagement: React.FC = () => {
                 <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">User</th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">Status</th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">KYC</th>
+                <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">VIP</th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">Balance</th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">Created</th>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase">Last Login</th>
@@ -184,7 +213,7 @@ const UserManagement: React.FC = () => {
             <tbody className="divide-y divide-slate-200">
               {loading ? (
                 <tr>
-                  <td className="px-6 py-8 text-center text-slate-500" colSpan={7}>
+                  <td className="px-6 py-8 text-center text-slate-500" colSpan={8}>
                     Loading users...
                   </td>
                 </tr>
@@ -199,13 +228,14 @@ const UserManagement: React.FC = () => {
                   </td>
                   <td className="px-6 py-4">{getStatusBadge(user.status)}</td>
                   <td className="px-6 py-4">{getKycBadge(user.kyc)}</td>
+                  <td className="px-6 py-4">{getVipBadge(user.vipLevel)}</td>
                   <td className="px-6 py-4 text-slate-800">{user.balance.toLocaleString()} USDT</td>
                   <td className="px-6 py-4 text-slate-500">{user.createdAt}</td>
                   <td className="px-6 py-4 text-slate-500">{user.lastLogin}</td>
                   <td className="px-6 py-4">
                     <div className="flex items-center justify-end gap-2">
                       <button
-                        onClick={() => setSelectedUser(user)}
+                        onClick={() => handleOpenUser(user)}
                         className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
                         title="View Details"
                       >
@@ -273,6 +303,10 @@ const UserManagement: React.FC = () => {
                 <div className="mt-1">{getKycBadge(selectedUser.kyc)}</div>
               </div>
               <div>
+                <label className="text-sm text-slate-500">VIP Level</label>
+                <div className="mt-1">{getVipBadge(selectedUser.vipLevel)}</div>
+              </div>
+              <div>
                 <label className="text-sm text-slate-500">Balance</label>
                 <p className="font-medium">{selectedUser.balance.toLocaleString()} USDT</p>
               </div>
@@ -284,6 +318,31 @@ const UserManagement: React.FC = () => {
                 <label className="text-sm text-slate-500">Last Login</label>
                 <p className="font-medium">{selectedUser.lastLogin}</p>
               </div>
+            </div>
+
+            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <label className="mb-2 block text-sm font-medium text-slate-700">Admin VIP control</label>
+              <div className="flex items-center gap-3">
+                <select
+                  value={vipLevelDraft}
+                  onChange={(event) => setVipLevelDraft(Number(event.target.value) as AppUser['vipLevel'])}
+                  className="rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  {vipOptions.map((level) => (
+                    <option key={level} value={level}>
+                      LV{level}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  onClick={() => void handleUpdateVipLevel()}
+                  disabled={actionUserId === selectedUser.id}
+                  className="rounded-lg bg-blue-500 px-4 py-2 text-white disabled:opacity-60"
+                >
+                  {actionUserId === selectedUser.id ? 'Saving...' : 'Save VIP'}
+                </button>
+              </div>
+              <p className="mt-2 text-xs text-slate-500">Only admin backend can change user VIP level from LV1 to LV9.</p>
             </div>
 
             <div className="flex gap-3 mt-6">

@@ -15,12 +15,14 @@ import {
   PlusCircle,
   MinusCircle,
   X,
-  Globe
+  Globe,
+  Zap
 } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { useLanguage } from '../contexts/LanguageContext';
 import type { AppUser } from '../lib/api';
+import { TestPanel } from '../components/TestPanel';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -62,14 +64,16 @@ const Profile: React.FC<ProfileProps> = ({
   const { language, setLanguage, t } = useLanguage();
   const [isInterestWalletOpen, setIsInterestWalletOpen] = useState(false);
   const [isLanguageModalOpen, setIsLanguageModalOpen] = useState(false);
+  const [isTestPanelOpen, setIsTestPanelOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(0);
   const [amount, setAmount] = useState('0');
 
   // Customer balance logic
-  const usdtBalance = currentUser?.balance ?? 300;
+  const usdtBalance = 0;
   const exchangeRate = 2700;
   const vndBalance = usdtBalance * exchangeRate;
   const displayName = currentUser?.email || currentUser?.username || 'Along2678@gmail';
+  const vipLabel = `VIP${currentUser?.vipLevel ?? 1} Member`;
 
   const plans = [
     { id: 0, label: '30 Ngày,3.50% Lãi suất', activeColor: 'bg-[#fbb016]' },
@@ -95,6 +99,7 @@ const Profile: React.FC<ProfileProps> = ({
     { icon: MinusCircle, label: t('interest_profile'), color: 'text-blue-400', onClick: onNavigateToInterestProfile },
     { icon: CircleDollarSign, label: t('interest_wallet'), color: 'text-blue-500', onClick: () => setIsInterestWalletOpen(true) },
     { icon: Globe, label: 'Ngôn ngữ / Language', color: 'text-gray-500', onClick: () => setIsLanguageModalOpen(true) },
+    { icon: Zap, label: 'Test Panel', color: 'text-purple-500', onClick: () => setIsTestPanelOpen(true) },
   ];
 
   return (
@@ -117,7 +122,7 @@ const Profile: React.FC<ProfileProps> = ({
             <span className="text-gray-900 font-bold text-xl">{displayName}</span>
             <div className="flex items-center gap-2">
               <div className="flex items-center px-2 py-0.5 bg-orange-100 rounded-md border border-orange-200 shadow-sm">
-                <span className="text-[10px] text-orange-600 font-bold">💎 VIP4 Member</span>
+                <span className="text-[10px] text-orange-600 font-bold">💎 {vipLabel}</span>
               </div>
             </div>
           </div>
@@ -128,7 +133,7 @@ const Profile: React.FC<ProfileProps> = ({
           <div className="grid grid-cols-2 divide-x divide-gray-50">
             <div className="p-6 space-y-1">
               <p className="text-xs text-gray-400 font-medium">Số dư tài khoản(USDT)</p>
-              <p className="text-xl font-bold text-gray-900">{usdtBalance.toFixed(2)}</p>
+              <p className="text-xl font-bold text-gray-900">0.00</p>
             </div>
             <div className="p-6 space-y-1 text-right">
               <p className="text-xs text-gray-400 font-medium">Số dư tài khoản(VND)</p>
@@ -269,6 +274,11 @@ const Profile: React.FC<ProfileProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Test Panel */}
+      {isTestPanelOpen && (
+        <TestPanel onClose={() => setIsTestPanelOpen(false)} />
       )}
 
       {/* Bottom Navigation Bar */}

@@ -1,5 +1,6 @@
 export type UserStatus = 'active' | 'banned' | 'pending';
 export type UserKycStatus = 'none' | 'pending' | 'verified' | 'rejected';
+export type UserVipLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export type TransactionType = 'deposit' | 'withdraw';
 export type TransactionStatus = 'pending' | 'completed' | 'rejected';
 export type OrderType = 'buy' | 'sell';
@@ -16,6 +17,7 @@ export interface User {
   password: string;
   status: UserStatus;
   kyc: UserKycStatus;
+  vipLevel: UserVipLevel;
   balance: number;
   createdAt: string;
   lastLogin: string;
@@ -72,6 +74,26 @@ export interface Admin {
   password: string;
   role: AdminRole;
   createdAt: string;
+}
+
+export interface DepositNetworkConfig {
+  id: string;
+  label: string;
+  address: string;
+  qrCode: string;
+  updatedAt: string;
+}
+
+export interface MarketOffer {
+  id: string;
+  countdown: string;
+  email: string;
+  unitPrice: number;
+  quantity: number;
+  available: number;
+  minLimit: number;
+  maxLimit: number;
+  percentage: string;
 }
 
 export type SafeUser = Omit<User, 'password'>;

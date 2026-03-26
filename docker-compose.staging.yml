@@ -1,0 +1,58 @@
+services:
+  apex-exchange-api:
+    build:
+      context: ./server
+    container_name: apex-exchange-api-staging
+    expose:
+      - "3001"
+    restart: unless-stopped
+    environment:
+      - TZ=UTC
+      - NODE_ENV=staging
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - apex-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  apex-exchange:
+    image: ${DOCKER_HUB_USERNAME}/apex-exchange:staging
+    container_name: apex-exchange-staging
+    depends_on:
+      apex-exchange-api:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    restart: unless-stopped
+    environment:
+      - TZ=UTC
+      - NODE_ENV=staging
+    volumes:
+      - ./ssl:/etc/nginx/ssl:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - apex-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  apex-network:
+    driver: bridge

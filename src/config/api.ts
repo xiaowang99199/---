@@ -6,25 +6,37 @@ export const API_CONFIG = {
     apiUrl: 'http://localhost:3001/api'
   },
   
-  // 生产环境（ngrok）
+  // 生产环境（同源代理）
   production: {
-    baseUrl: 'https://unmunicipalized-talitha-throaty.ngrok-free.dev',
-    apiUrl: 'https://unmunicipalized-talitha-throaty.ngrok-free.dev/api'
+    baseUrl: '',
+    apiUrl: '/api'
   },
   
-  // 自定义域名
+  // 自定义域名（同源代理）
   custom: {
-    baseUrl: 'https://coin9base.com',
-    apiUrl: 'https://coin9base.com/api'
+    baseUrl: '',
+    apiUrl: '/api'
   }
 };
 
 // 获取当前环境配置
 export const getConfig = () => {
   const env = import.meta.env.MODE;
+  const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
+  const customApiUrl = import.meta.env.VITE_API_URL;
+
+  if (customApiUrl) {
+    return {
+      baseUrl: currentOrigin,
+      apiUrl: customApiUrl,
+    };
+  }
   
   if (env === 'production') {
-    return API_CONFIG.production;
+    return {
+      ...API_CONFIG.production,
+      baseUrl: currentOrigin,
+    };
   }
   
   return API_CONFIG.development;

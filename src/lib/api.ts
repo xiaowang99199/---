@@ -2,6 +2,7 @@ import { getConfig } from '../config/api';
 
 export type UserStatus = 'active' | 'banned' | 'pending';
 export type UserKycStatus = 'none' | 'pending' | 'verified' | 'rejected';
+export type UserVipLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export type TransactionType = 'deposit' | 'withdraw';
 export type TransactionStatus = 'pending' | 'completed' | 'rejected';
 export type OrderType = 'buy' | 'sell';
@@ -15,6 +16,7 @@ export interface AppUser {
   phone: string;
   status: UserStatus;
   kyc: UserKycStatus;
+  vipLevel: UserVipLevel;
   balance: number;
   createdAt: string;
   lastLogin: string;
@@ -41,6 +43,14 @@ export interface WalletTransaction {
   completedAt?: string;
   bankName?: string;
   accountNumber?: string;
+}
+
+export interface DepositNetworkConfig {
+  id: string;
+  label: string;
+  address: string;
+  qrCode: string;
+  updatedAt: string;
 }
 
 export interface TradeOrder {
@@ -205,6 +215,11 @@ export const usersApi = {
       method: 'PUT',
       body: JSON.stringify({ balance }),
     }),
+  updateVipLevel: (id: string, vipLevel: UserVipLevel) =>
+    apiRequest<{ success: boolean; user: AppUser; message: string }>(`/users/${id}/vip-level`, {
+      method: 'PUT',
+      body: JSON.stringify({ vipLevel }),
+    }),
 };
 
 export const kycApi = {
@@ -230,6 +245,13 @@ export const kycApi = {
 };
 
 export const walletApi = {
+  getDepositNetworks: () =>
+    apiRequest<{ success: boolean; networks: DepositNetworkConfig[] }>('/wallet/deposit-config'),
+  updateDepositNetwork: (id: string, payload: { label: string; address: string; qrCode?: string }) =>
+    apiRequest<{ success: boolean; network: DepositNetworkConfig; message: string }>(`/wallet/deposit-config/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
   list: (params?: { type?: string; status?: string; search?: string; userId?: string }) =>
     apiRequest<{ success: boolean; transactions: WalletTransaction[]; total: number }>(
       `/wallet/transactions${buildQuery(params)}`,
@@ -286,5 +308,24 @@ export const ordersApi = {
     apiRequest<{ success: boolean; order: TradeOrder; message: string }>(`/orders/${id}/status`, {
       method: 'PUT',
       body: JSON.stringify({ status }),
+    }),
+};
+
+export const marketOffersApi = {
+  list: () =>
+    apiRequest<{ success: boolean; offers: MarketOffer[] }>('/orders/markets'),
+  create: (payload: Omit<MarketOffer, 'id'>) =>
+    apiRequest<{ success: boolean; offer: MarketOffer }>('/orders/markets', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  update: (id: string, payload: Partial<Omit<MarketOffer, 'id'>>) =>
+    apiRequest<{ success: boolean; offer: MarketOffer }>(`/orders/markets/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  remove: (id: string) =>
+    apiRequest<{ success: boolean; message: string }>(`/orders/markets/${id}`, {
+      method: 'DELETE',
     }),
 };

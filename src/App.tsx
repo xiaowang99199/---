@@ -29,6 +29,9 @@ import UserManagement from './pages/admin/UserManagement'
 import KYCVerification from './pages/admin/KYCVerification'
 import FinancialManagement from './pages/admin/FinancialManagement'
 import OrderManagement from './pages/admin/OrderManagement'
+import AdminSettings from './pages/admin/AdminSettings'
+import MarketOffers from './pages/admin/MarketOffers'
+import TestPage from './pages/TestPage'
 import { usersApi, type AppUser } from './lib/api'
 import {
   clearAdminSession,
@@ -65,6 +68,7 @@ type Page =
   | 'kyc_upload'
   | 'admin_login'
   | 'admin_panel'
+  | 'test_page'
 
 const ADMIN_PATH = '/admin'
 const FRONT_PATH = '/'
@@ -95,6 +99,19 @@ function App() {
   const [bankPrevPage, setBankPrevPage] = useState<'home' | 'profile'>('home');
   const [isInitialized, setIsInitialized] = useState(false);
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
+
+  useEffect(() => {
+    // Global keyboard shortcut for test panel: Ctrl+T
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 't') {
+        e.preventDefault();
+        setCurrentPage('test_page');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   useEffect(() => {
     const bootstrap = async () => {
@@ -365,7 +382,13 @@ function App() {
             {adminPage === 'kyc' && <KYCVerification />}
             {adminPage === 'wallet' && <FinancialManagement />}
             {adminPage === 'orders' && <OrderManagement />}
+            {adminPage === 'market_offers' && <MarketOffers />}
+            {adminPage === 'settings' && <AdminSettings />}
           </AdminLayout>
+        )}
+
+        {currentPage === 'test_page' && (
+          <TestPage onBack={() => setCurrentPage('login')} />
         )}
       </div>
   )

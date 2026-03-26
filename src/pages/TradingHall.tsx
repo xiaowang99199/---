@@ -125,6 +125,7 @@ const TradingHall: React.FC<TradingHallProps> = ({
 
   const displayName = currentUser?.email || currentUser?.username || 'Along2678@gmail';
   const isVerified = currentUser?.kyc === 'verified';
+  const vipLabel = `VIP${currentUser?.vipLevel ?? 1} Member`;
 
   return (
     <div className="min-h-screen bg-[#fffdf9] pb-20 font-sans">
@@ -145,7 +146,7 @@ const TradingHall: React.FC<TradingHallProps> = ({
             <span className="text-gray-900 font-bold text-lg">{displayName}</span>
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center px-2 py-0.5 bg-orange-100 rounded-md border border-orange-200 w-fit shadow-sm">
-                <span className="text-[10px] text-orange-600 font-bold">💎 VIP4 Member</span>
+                <span className="text-[10px] text-orange-600 font-bold">💎 {vipLabel}</span>
               </div>
               <div className="flex items-center px-2 py-0.5 bg-green-100 rounded-md border border-green-200 w-fit shadow-sm">
                 <span className="text-[10px] text-green-600 font-bold">
@@ -165,7 +166,7 @@ const TradingHall: React.FC<TradingHallProps> = ({
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-50 space-y-6">
           <div className="space-y-1">
             <p className="text-sm text-gray-400 font-medium">{t('monthly_cumulative_deposit')}</p>
-            <p className="text-2xl font-bold text-gray-900">{(currentUser?.balance ?? 0).toFixed(2)} USDT</p>
+            <p className="text-2xl font-bold text-gray-900">0.00 USDT</p>
             <p className="text-xs italic text-gray-500 font-medium tracking-tight">
               Số dư hiện tại được đồng bộ với yêu cầu nạp/rút đã được duyệt từ后台。
             </p>

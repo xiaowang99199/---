@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Copy, Camera, ClipboardList, X } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { walletApi } from '../lib/api';
+import { walletApi, type DepositNetworkConfig } from '../lib/api';
 import { getStoredUser } from '../lib/session';
 
 function cn(...inputs: ClassValue[]) {
@@ -14,25 +14,37 @@ interface DepositProps {
   onBack: () => void;
 }
 
-const networks = [
-  { id: 'trc20', label: 'USDT(TRC20)', address: 'THbk8aaKaE9D7YznVPaXeuZDiaiiFR1ZPa' },
-  { id: 'omni', label: 'USDT(OMNI)', address: '1AbcDeFgHiJkLmNoPqRsTuVwXyZ1234567' },
-  { id: 'erc20', label: 'USDT(ERC20)', address: '0x9f85BF9b7856D701ae7A07A7Ecf3db6c6937A' },
-  { id: 'btc', label: 'BTC', address: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh' },
-  { id: 'eth', label: 'ETH', address: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F' },
-  { id: 'trx', label: 'TRX', address: 'T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWWB' },
-];
-
 const Deposit: React.FC<DepositProps> = ({ onBack }) => {
   const { t } = useLanguage();
   const [amount, setAmount] = useState('0');
-  const [selectedNetwork, setSelectedNetwork] = useState(networks[0]);
+  const [networks, setNetworks] = useState<DepositNetworkConfig[]>([]);
+  const [selectedNetwork, setSelectedNetwork] = useState<DepositNetworkConfig | null>(null);
   const [isPickerOpen, setIsNetworkPickerOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [configLoading, setConfigLoading] = useState(true);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    const loadDepositConfig = async () => {
+      try {
+        const response = await walletApi.getDepositNetworks();
+        setNetworks(response.networks);
+        setSelectedNetwork(response.networks[0] ?? null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Cannot load deposit configuration');
+      } finally {
+        setConfigLoading(false);
+      }
+    };
+
+    void loadDepositConfig();
+  }, []);
+
   const handleCopy = () => {
+    if (!selectedNetwork) {
+      return;
+    }
     navigator.clipboard.writeText(selectedNetwork.address);
     alert(t('copy_success') || 'Đã sao chép địa chỉ!');
   };
@@ -48,6 +60,11 @@ const Deposit: React.FC<DepositProps> = ({ onBack }) => {
 
     if (!parsedAmount || parsedAmount <= 0) {
       setError('Vui lòng nhập số tiền hợp lệ');
+      return;
+    }
+
+    if (!selectedNetwork) {
+      setError('Deposit network is unavailable');
       return;
     }
 
@@ -86,6 +103,10 @@ const Deposit: React.FC<DepositProps> = ({ onBack }) => {
       </div>
 
       <div className="w-full p-4 space-y-6">
+        {configLoading ? (
+          <div className="rounded-2xl border border-gray-100 bg-white p-6 text-sm text-gray-500 shadow-sm">Loading deposit configuration...</div>
+        ) : null}
+
         {/* Network & Address Card */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="divide-y divide-gray-100">
@@ -95,15 +116,15 @@ const Deposit: React.FC<DepositProps> = ({ onBack }) => {
             >
               <span className="text-gray-900 font-bold text-sm">{t('deposit_type')}</span>
               <div className="flex items-center gap-1 text-gray-500">
-                <span className="text-sm">{selectedNetwork.label}</span>
+                <span className="text-sm">{selectedNetwork?.label || '--'}</span>
                 <ChevronRight size={18} />
               </div>
             </div>
             <div className="flex items-center justify-between p-5">
               <span className="text-gray-900 font-bold text-sm">{t('deposit_address')}</span>
               <div className="flex items-center gap-2 max-w-[60%]">
-                <span className="text-sm text-gray-500 truncate">{selectedNetwork.address}</span>
-                <button onClick={handleCopy} className="p-1 active:scale-90 transition-transform">
+                <span className="text-sm text-gray-500 truncate">{selectedNetwork?.address || '--'}</span>
+                <button onClick={handleCopy} disabled={!selectedNetwork} className="p-1 active:scale-90 transition-transform disabled:opacity-50">
                   <Copy size={16} className="text-gray-400" />
                 </button>
               </div>
@@ -111,9 +132,20 @@ const Deposit: React.FC<DepositProps> = ({ onBack }) => {
           </div>
         </div>
 
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+          <p className="text-gray-900 font-bold text-sm">QR Code</p>
+          {selectedNetwork?.qrCode ? (
+            <img src={selectedNetwork.qrCode} alt={`${selectedNetwork.label} QR`} className="mx-auto h-48 w-48 rounded-2xl border border-gray-100 object-contain" />
+          ) : (
+            <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-gray-50 text-sm text-gray-400">
+              QR code not configured by admin yet
+            </div>
+          )}
+        </div>
+
         {/* Amount Input Section */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
-          <label className="text-gray-900 font-bold text-sm">{t('input_deposit_amount')}({selectedNetwork.label})</label>
+          <label className="text-gray-900 font-bold text-sm">{t('input_deposit_amount')}({selectedNetwork?.label || '--'})</label>
           <div className="space-y-4">
             <input
               type="number"
@@ -151,7 +183,7 @@ const Deposit: React.FC<DepositProps> = ({ onBack }) => {
           <button 
             onClick={handleSubmit}
             disabled={loading}
-            className="w-full py-4 bg-gradient-to-r from-blue-500 to-blue-400 text-white font-bold rounded-full shadow-lg shadow-blue-200 active:scale-[0.99] transition-all text-lg"
+            className="w-full py-4 bg-gradient-to-r from-blue-500 to-blue-400 text-white font-bold rounded-full shadow-lg shadow-blue-200 active:scale-[0.99] transition-all text-lg disabled:opacity-60"
           >
             {loading ? 'Submitting...' : t('confirm')}
           </button>
@@ -187,7 +219,7 @@ const Deposit: React.FC<DepositProps> = ({ onBack }) => {
                     }}
                     className={cn(
                       "w-full py-4 text-center text-lg transition-all active:bg-gray-50",
-                      selectedNetwork.id === network.id 
+                      selectedNetwork?.id === network.id 
                         ? "text-blue-500 font-bold" 
                         : "text-gray-800 font-medium"
                     )}

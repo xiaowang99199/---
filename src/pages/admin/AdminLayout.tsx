@@ -4,6 +4,7 @@ import {
   Users, 
   Wallet, 
   ShoppingCart, 
+  TrendingUp,
   BarChart3, 
   Settings, 
   LogOut,
@@ -27,6 +28,7 @@ const menuItems = [
   { id: 'kyc', label: 'KYC Verification', icon: Search },
   { id: 'wallet', label: 'Financial Management', icon: Wallet },
   { id: 'orders', label: 'Order Management', icon: ShoppingCart },
+  { id: 'market_offers', label: 'Market Offers', icon: TrendingUp },
   { id: 'statistics', label: 'Statistics', icon: BarChart3 },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];

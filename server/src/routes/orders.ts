@@ -1,45 +1,9 @@
 import { Request, Response, Router } from 'express';
-import { generateId, orders } from '../models/database.js';
+import { generateId, marketOffers, orders } from '../models/database.js';
 import type { OrderStatus, OrderType } from '../models/types.js';
 import { findUserById, formatDateTime } from '../utils.js';
 
 const router = Router();
-
-const marketOffers = [
-  {
-    id: 'MKT001',
-    countdown: '07:48:17',
-    email: 'adva******us@sina.com',
-    unitPrice: 27657.99,
-    quantity: 2315000,
-    available: 2290266.73,
-    minLimit: 50,
-    maxLimit: 500,
-    percentage: '+10.24%',
-  },
-  {
-    id: 'MKT002',
-    countdown: '07:47:32',
-    email: 'cent******tt.net',
-    unitPrice: 27686.39,
-    quantity: 2539600,
-    available: 2508310.85,
-    minLimit: 100,
-    maxLimit: 1000,
-    percentage: '+10.35%',
-  },
-  {
-    id: 'MKT003',
-    countdown: '07:46:52',
-    email: 'flah********tod@sina.com',
-    unitPrice: 27715.42,
-    quantity: 1985000,
-    available: 1950266.73,
-    minLimit: 50,
-    maxLimit: 500,
-    percentage: '+10.47%',
-  },
-];
 
 router.get('/', (req: Request, res: Response) => {
   try {
@@ -79,6 +43,92 @@ router.get('/markets', (_req: Request, res: Response) => {
     success: true,
     offers: marketOffers,
   });
+});
+
+router.post('/markets', (req: Request, res: Response) => {
+  try {
+    const { countdown, email, unitPrice, quantity, available, minLimit, maxLimit, percentage } =
+      req.body as Partial<{
+        countdown: string;
+        email: string;
+        unitPrice: number;
+        quantity: number;
+        available: number;
+        minLimit: number;
+        maxLimit: number;
+        percentage: string;
+      }>;
+
+    if (!email || unitPrice === undefined || quantity === undefined ||
+        available === undefined || minLimit === undefined || maxLimit === undefined) {
+      return res.status(400).json({ success: false, message: 'Missing required fields' });
+    }
+
+    const offer = {
+      id: generateId('MKT'),
+      countdown: countdown ?? '08:00:00',
+      email,
+      unitPrice,
+      quantity,
+      available,
+      minLimit,
+      maxLimit,
+      percentage: percentage ?? '+0.00%',
+    };
+
+    marketOffers.push(offer);
+
+    res.status(201).json({ success: true, offer });
+  } catch {
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+router.put('/markets/:id', (req: Request, res: Response) => {
+  try {
+    const offer = marketOffers.find((o) => o.id === req.params.id);
+    if (!offer) {
+      return res.status(404).json({ success: false, message: 'Market offer not found' });
+    }
+
+    const { countdown, email, unitPrice, quantity, available, minLimit, maxLimit, percentage } =
+      req.body as Partial<{
+        countdown: string;
+        email: string;
+        unitPrice: number;
+        quantity: number;
+        available: number;
+        minLimit: number;
+        maxLimit: number;
+        percentage: string;
+      }>;
+
+    if (countdown !== undefined) offer.countdown = countdown;
+    if (email !== undefined) offer.email = email;
+    if (unitPrice !== undefined) offer.unitPrice = unitPrice;
+    if (quantity !== undefined) offer.quantity = quantity;
+    if (available !== undefined) offer.available = available;
+    if (minLimit !== undefined) offer.minLimit = minLimit;
+    if (maxLimit !== undefined) offer.maxLimit = maxLimit;
+    if (percentage !== undefined) offer.percentage = percentage;
+
+    res.json({ success: true, offer });
+  } catch {
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+router.delete('/markets/:id', (req: Request, res: Response) => {
+  try {
+    const index = marketOffers.findIndex((o) => o.id === req.params.id);
+    if (index === -1) {
+      return res.status(404).json({ success: false, message: 'Market offer not found' });
+    }
+    marketOffers.splice(index, 1);
+    res.json({ success: true, message: 'Market offer deleted' });
+  } catch {
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
 });
 
 router.post('/', (req: Request, res: Response) => {

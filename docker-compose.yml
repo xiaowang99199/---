@@ -1,10 +1,31 @@
-version: '3.8'
-
 services:
-  apex-exchange:
-    build: .
-    ports:
-      - "80:80"
+  apex-exchange-api:
+    build:
+      context: ./server
+    expose:
+      - "3001"
     restart: unless-stopped
     environment:
       - TZ=UTC
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  apex-exchange:
+    build: .
+    depends_on:
+      apex-exchange-api:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    restart: unless-stopped
+    environment:
+      - TZ=UTC
+    volumes:
+      - ./ssl:/etc/nginx/ssl:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro

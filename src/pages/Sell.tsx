@@ -29,7 +29,7 @@ const Sell: React.FC<SellProps> = ({ onBack }) => {
         {/* Account Details Card */}
         <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-50 space-y-2">
           <p className="text-gray-800 font-medium">Họ và tên :trt</p>
-          <p className="text-gray-800 font-medium text-sm">USDT Số dư tài khoản: <span className="text-gray-600 font-bold">2273692.33</span></p>
+          <p className="text-gray-800 font-medium text-sm">USDT Số dư tài khoản: <span className="text-gray-600 font-bold">0.00</span></p>
           <p className="text-gray-800 font-medium">Số tài khoản :rfr</p>
         </div>
 

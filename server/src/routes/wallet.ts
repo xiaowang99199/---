@@ -1,9 +1,50 @@
 import { Request, Response, Router } from 'express';
-import { generateId, transactions } from '../models/database.js';
+import { depositNetworks, generateId, transactions } from '../models/database.js';
 import type { TransactionStatus, TransactionType } from '../models/types.js';
 import { applyTransactionStatus, findUserById, formatDateTime } from '../utils.js';
 
 const router = Router();
+
+router.get('/deposit-config', (_req: Request, res: Response) => {
+  res.json({
+    success: true,
+    networks: depositNetworks,
+  });
+});
+
+router.put('/deposit-config/:id', (req: Request, res: Response) => {
+  try {
+    const { label, address, qrCode = '' } = req.body as Partial<{
+      label: string;
+      address: string;
+      qrCode: string;
+    }>;
+
+    const network = depositNetworks.find((entry) => entry.id === req.params.id);
+    if (!network) {
+      return res.status(404).json({ success: false, message: 'Deposit network not found' });
+    }
+
+    const normalizedLabel = label?.trim();
+    const normalizedAddress = address?.trim();
+    if (!normalizedLabel || !normalizedAddress) {
+      return res.status(400).json({ success: false, message: 'Label and address are required' });
+    }
+
+    network.label = normalizedLabel;
+    network.address = normalizedAddress;
+    network.qrCode = qrCode.trim();
+    network.updatedAt = formatDateTime();
+
+    res.json({
+      success: true,
+      message: 'Deposit configuration updated',
+      network,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
 
 router.get('/transactions', (req: Request, res: Response) => {
   try {

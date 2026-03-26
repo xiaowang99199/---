@@ -92,4 +92,24 @@ router.put('/:id/balance', (req: Request, res: Response) => {
   }
 });
 
+router.put('/:id/vip-level', (req: Request, res: Response) => {
+  try {
+    const { vipLevel } = req.body as Partial<{ vipLevel: number }>;
+    const user = users.find((entry) => entry.id === req.params.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    if (vipLevel === undefined || !Number.isInteger(vipLevel) || vipLevel < 1 || vipLevel > 9) {
+      return res.status(400).json({ error: 'VIP level must be between 1 and 9' });
+    }
+
+    const normalizedVipLevel = vipLevel as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+    user.vipLevel = normalizedVipLevel;
+    res.json({ success: true, message: 'VIP level updated', user: sanitizeUser(user) });
+  } catch (error) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 export const userRouter = router;
