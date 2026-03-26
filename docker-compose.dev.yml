@@ -1,10 +1,8 @@
-version: '3.8'
-
 services:
   apex-exchange:
     build:
       context: .
-      target: builder
+      dockerfile: Dockerfile.dev
     container_name: apex-exchange-dev
     ports:
       - "5173:5173"
@@ -23,6 +21,9 @@ services:
         - action: sync
           path: ./src
           target: /app/src
+        - action: sync
+          path: ./index.html
+          target: /app/index.html
         - action: rebuild
           path: package.json
     command: npm run dev -- --host
